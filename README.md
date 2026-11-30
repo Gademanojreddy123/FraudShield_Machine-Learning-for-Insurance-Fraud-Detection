@@ -30,19 +30,19 @@ The notebook:
 
 ## Dataset
 
-The dataset is not included in this repository. Upload your CSV when the notebook prompts you.
+The notebook downloads the public **Auto Insurance Claims Data** dataset from Kaggle using KaggleHub (`buntyshah/auto-insurance-claims-data`). The expected CSV contains the target column `fraud_reported` (`Y` = potentially fraudulent, `N` = genuine). No manual CSV upload is required. Internet access must be enabled in the notebook runtime.
 
-The notebook expects the target column to be named `fraud_reported`. If your dataset uses another target column, change the `TARGET` variable near the top of the notebook. Confirm that the positive label really means fraud before running the model.
+Dataset page: https://www.kaggle.com/datasets/buntyshah/auto-insurance-claims-data
 
-Before submitting the project, record the exact dataset source and licence/usage terms required by your course. Do not claim a source or licence you have not verified, and do not upload private customer information to a public repository.
+Before submitting the project, verify the dataset's current licence/usage terms and follow your course requirements. Do not upload private customer information to a public repository.
 
 ## Run in Google Colab
 
 1. Open `FraudShield_CSD302_Project.ipynb` on GitHub.
 2. Open the notebook in Google Colab (or download it and upload it to Colab).
-3. Run each cell from top to bottom. The notebook includes separate cells for setup, data upload, exploration, cleaning, preprocessing, training, evaluation and prediction.
-4. Upload your insurance claims CSV when prompted.
-5. Check the target labels and review the evaluation metrics and plots.
+3. Click **Connect** in the top-right corner and wait until the runtime is connected.
+4. Run the cells from top to bottom. The first setup cell installs KaggleHub if it is missing.
+5. The notebook downloads the Kaggle CSV automatically. Check the target labels and review the evaluation metrics and plots.
 
 ## Run locally
 
@@ -68,7 +68,7 @@ This is a classroom prototype, not a production fraud-detection system. Historic
 
 ## Technology
 
-Python, Pandas, NumPy, scikit-learn, Matplotlib, Seaborn and Jupyter/Google Colab.
+Python, Pandas, NumPy, scikit-learn, Matplotlib, Seaborn, KaggleHub and Jupyter/Google Colab.
 
 ## Author
 
