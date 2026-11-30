@@ -19,7 +19,7 @@ This is a **supervised binary-classification** problem:
 - Class 1: potentially fraudulent insurance claim
 
 The notebook:
-1. Downloads the public Kaggle dataset with KaggleHub and checks the expected `fraud_reported` target column.
+1. Loads the included CSV from the repository (or GitHub raw URL) and uses KaggleHub as a fallback; checks the expected `fraud_reported` target column.
 2. Inspects the data, removes exact duplicate records and rows without a target label.
 3. Separates predictors from the target and excludes common direct identifiers and completely empty columns.
 4. Splits data into stratified training and test sets.
