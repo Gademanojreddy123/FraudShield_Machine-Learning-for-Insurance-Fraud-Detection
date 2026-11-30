@@ -6,7 +6,7 @@ FraudShield is a CSD 302 machine-learning project that uses supervised learning 
 
 | File | Purpose |
 |---|---|
-| `FraudShield_CSD302_Project.ipynb` | Main Google Colab/Jupyter notebook: data exploration, cleaning, preprocessing, model comparison, cross-validation, tuning and final evaluation |
+| `FraudShield_CSD302_Project.ipynb` | Main Google Colab/Jupyter notebook, divided into step-by-step cells |
 | `requirements.txt` | Python libraries required to run the notebook locally |
 | `.gitignore` | Ignores local environments, caches and secrets |
 
@@ -38,10 +38,10 @@ Before submitting the project, record the exact dataset source and licence/usage
 
 ## Run in Google Colab
 
-1. Open [FraudShield_CSD302_Project.ipynb](FraudShield_CSD302_Project.ipynb).
+1. Open `FraudShield_CSD302_Project.ipynb` on GitHub.
 2. Open the notebook in Google Colab (or download it and upload it to Colab).
-3. Run the cells from top to bottom.
-4. Upload the insurance claims CSV when prompted.
+3. Run each cell from top to bottom. The notebook includes separate cells for setup, data upload, exploration, cleaning, preprocessing, training, evaluation and prediction.
+4. Upload your insurance claims CSV when prompted.
 5. Check the target labels and review the evaluation metrics and plots.
 
 ## Run locally
