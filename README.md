@@ -1,74 +1,63 @@
-# FraudShield_Machine-Learning-for-Insurance-Fraud-Detection
+# FraudShield – Machine Learning for Insurance Fraud Detection
 
-## 📌 Project Overview
-FraudShield is a Machine Learning-based project designed to detect and identify fraudulent insurance claims. It analyzes insurance claim data and uses machine learning algorithms to distinguish between genuine and potentially fraudulent claims.
+FraudShield is an academic decision-support application that explores insurance claims and estimates which claims may require further fraud investigation. It uses a Random Forest classifier and an interactive Streamlit interface.
 
-The main objective of this project is to help insurance companies reduce financial losses, improve claim verification, and make smarter data-driven decisions.
+## Features
 
-## 🎯 Objectives
-- Detect fraudulent insurance claims using Machine Learning.
-- Analyze customer and insurance claim information.
-- Identify suspicious patterns and unusual claim activities.
-- Improve fraud detection accuracy.
-- Reduce financial losses caused by insurance fraud.
+- Upload an insurance claims CSV file.
+- Inspect rows, columns, missing values and duplicate records.
+- Explore claim distributions and numeric claim patterns with interactive Plotly charts.
+- Select the target column and identify which of its two values represents fraud.
+- Preprocess numeric and categorical features using imputation, scaling and one-hot encoding.
+- Train a Random Forest classifier with a stratified train/test split.
+- Review accuracy, precision, recall, F1-score, ROC-AUC, confusion matrix and ROC curve.
+- Score an individual claim and download test-set predictions.
 
-## 🛠️ Technologies Used
-- **Python** – Programming language.
-- **Pandas** – Data manipulation and analysis.
-- **NumPy** – Numerical computations.
-- **Matplotlib** – Data visualization.
-- **Seaborn** – Statistical data visualization.
-- **Scikit-learn** – Machine Learning algorithms.
-- **Jupyter Notebook** – Model development and experimentation.
+## Dataset
 
-## ⚙️ Project Workflow
-1. **Data Collection:** Collect insurance claim datasets.
-2. **Data Preprocessing:** Clean the dataset and handle missing values.
-3. **Exploratory Data Analysis (EDA):** Analyze patterns and relationships in the data.
-4. **Feature Selection:** Identify important features for fraud detection.
-5. **Model Training:** Train Machine Learning classification models.
-6. **Model Evaluation:** Evaluate performance using accuracy, precision, recall, F1-score, and confusion matrix.
-7. **Fraud Prediction:** Predict whether an insurance claim is genuine or potentially fraudulent.
+The dataset is **not included** in this repository. Upload your own CSV in the app. For the current project dataset, select `fraud_reported` as the target column when prompted and choose the value that means fraud (for example, `1` or `Y`).
 
-## 🤖 Machine Learning Algorithms
-The project can use classification algorithms such as:
-- Logistic Regression
-- Decision Tree
-- Random Forest
-- Support Vector Machine (SVM)
+The app supports a binary target with exactly two classes. It automatically detects numeric and categorical predictor columns. Review the columns excluded from training, especially identifiers and personal information.
 
-## 📊 Model Evaluation Metrics
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
+## Run locally
 
-## 💡 Key Features
-- Automated insurance fraud detection.
-- Identification of suspicious insurance claims.
-- Data analysis and visualization.
-- Machine Learning-based predictions.
-- Performance evaluation of classification models.
+1. Install Python 3.10 or later.
+2. Clone this repository:
+   ```bash
+   git clone https://github.com/Gademanojreddy123/FraudShield_Machine-Learning-for-Insurance-Fraud-Detection.git
+   cd FraudShield_Machine-Learning-for-Insurance-Fraud-Detection
+   ```
+3. (Recommended) Create and activate a virtual environment.
+4. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+5. Start the app:
+   ```bash
+   streamlit run app.py
+   ```
+6. Open the local URL shown in the terminal and upload your CSV file.
 
-## 🚀 Applications
-- Insurance companies
-- Health insurance claim verification
-- Vehicle insurance fraud detection
-- Financial risk management
-- Fraud prevention systems
+## Deploy on Streamlit Community Cloud
 
-## 🔮 Future Scope
-- Develop a real-time fraud detection system.
-- Integrate advanced Machine Learning and Deep Learning models.
-- Build an interactive web application using Flask or Streamlit.
-- Improve prediction accuracy using larger datasets.
+1. Sign in to Streamlit Community Cloud using GitHub.
+2. Create a new app and select this repository.
+3. Set the branch to `main` and the main file path to `app.py`.
+4. Deploy. The dependencies are listed in `requirements.txt`.
+5. Upload the dataset through the running app. Do not commit private customer data to a public repository.
 
-## 👨‍💻 Author
-**Manoj Gade**
+## Important notes
 
-## ⭐ Conclusion
-FraudShield demonstrates how Machine Learning can help identify potentially fraudulent insurance claims. It provides a data-driven approach to improving fraud detection, reducing financial risks, and supporting better decision-making in the insurance industry.
+- The application is a learning prototype and a decision-support tool, not a production fraud adjudication system.
+- A model prediction is not proof of fraud. Human investigation is required before any claim decision.
+- Accuracy alone is not sufficient, especially when fraud cases are rare. Review precision, recall, F1-score, ROC-AUC and the confusion matrix.
+- Use representative, appropriately licensed data. Remove or protect personal information and do not upload confidential customer data to a public deployment.
+- The model's performance depends on the dataset, target labels, data quality and train/test split. Results are not guaranteed.
 
----
-⭐ If you find this project interesting, don't forget to star the repository!
+## Technology
+
+Python · Pandas · NumPy · Scikit-learn · Streamlit · Plotly
+
+## Author
+
+Manoj Gade
