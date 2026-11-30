@@ -18,13 +18,13 @@ This is a **supervised binary-classification** problem:
 - Class 1: potentially fraudulent insurance claim
 
 The notebook:
-1. Loads and inspects the labelled insurance-claims CSV.
-2. Removes exact duplicate records and rows without a target label.
-3. Separates predictors from the target and excludes common direct identifiers.
+1. Downloads the public Kaggle dataset with KaggleHub and checks the expected `fraud_reported` target column.
+2. Inspects the data, removes exact duplicate records and rows without a target label.
+3. Separates predictors from the target and excludes common direct identifiers and completely empty columns.
 4. Splits data into stratified training and test sets.
 5. Uses pipelines to impute missing values, scale numeric features and one-hot encode categorical features.
 6. Trains and compares Logistic Regression and Random Forest classifiers.
-7. Tunes Random Forest with stratified 5-fold cross-validation using training data only.
+7. Tunes Random Forest with up to stratified 3-fold cross-validation using training data only.
 8. Evaluates the selected model on held-out test data using precision, recall, F1-score, accuracy, ROC-AUC, a confusion matrix and ROC curve.
 9. Displays Random Forest feature importance for interpretation.
 
