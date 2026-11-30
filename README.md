@@ -1,62 +1,76 @@
-# FraudShield – Machine Learning for Insurance Fraud Detection
+# FraudShield — Machine Learning for Insurance Fraud Detection
 
-FraudShield is an academic decision-support application that explores insurance claims and estimates which claims may require further fraud investigation. It uses a Random Forest classifier and an interactive Streamlit interface.
+FraudShield is an individual CSD 302 Machine Learning course project based on problem statement 22: identify potentially fraudulent insurance claims using claim details and customer history. It is an academic decision-support prototype; model flags require human review.
 
-## Features
+## Repository contents
 
-- Upload an insurance claims CSV file.
-- Inspect rows, columns, missing values and duplicate records.
-- Explore claim distributions and numeric claim patterns with interactive Plotly charts.
-- Select the target column and identify which of its two values represents fraud.
-- Preprocess numeric and categorical features using imputation, scaling and one-hot encoding.
-- Train a Random Forest classifier with a stratified train/test split.
-- Review accuracy, precision, recall, F1-score, ROC-AUC, confusion matrix and ROC curve.
-- Score an individual claim and download test-set predictions.
+| File | Purpose |
+|---|---|
+| `notebooks/FraudShield_CSD302_Project.ipynb` | Google Colab/Jupyter workflow: exploration, cleaning, preprocessing, model comparison, cross-validation, tuning and held-out evaluation |
+| `REPORT.md` | Short course-project report template; complete the dataset source and actual results after running the notebook |
+| `PRESENTATION.md` | Slide-by-slide presentation outline and viva questions |
+| `app.py` | Interactive Streamlit dashboard for data exploration, Random Forest training, evaluation and claim scoring |
+| `requirements.txt` | Python dependencies |
+| `.gitignore` | Ignores local environments and secrets |
 
-## Dataset
+## Course guideline coverage
 
-The dataset is **not included** in this repository. Upload your own CSV in the app. For the current project dataset, select `fraud_reported` as the target column when prompted and choose the value that means fraud (for example, `1` or `Y`).
+- **Problem framing:** insurance claim fraud detection (course problem statement 22).
+- **Data workflow:** inspection, missing-value handling, duplicate removal, encoding, scaling and stratified train/test split.
+- **Model comparison:** Logistic Regression and Random Forest.
+- **Tuning:** stratified 5-fold cross-validation and GridSearchCV on training data.
+- **Honest evaluation:** held-out test metrics, confusion matrix and ROC curve.
+- **Ethics:** bias in historical labels, privacy, human oversight and limitations.
+- **Deliverables:** notebook, report template and presentation outline are included.
 
-The app supports a binary target with exactly two classes. It automatically detects numeric and categorical predictor columns. Review the columns excluded from training, especially identifiers and personal information.
+## Dataset — important
 
-## Run locally
+The dataset is **not committed** to this repository. Upload the CSV when running the notebook or app. The project notebook expects `fraud_reported` as the target by default; change `TARGET` if your file uses a different column.
 
-1. Install Python 3.10 or later.
-2. Clone this repository:
-   ```bash
-   git clone https://github.com/Gademanojreddy123/FraudShield_Machine-Learning-for-Insurance-Fraud-Detection.git
-   cd FraudShield_Machine-Learning-for-Insurance-Fraud-Detection
-   ```
-3. (Recommended) Create and activate a virtual environment.
-4. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-5. Start the app:
-   ```bash
-   streamlit run app.py
-   ```
-6. Open the local URL shown in the terminal and upload your CSV file.
+The course guideline asks for a publicly available dataset (or a documented synthetic dataset). Before submission, add the exact dataset page URL and licence/usage terms to `REPORT.md` and the presentation. Do not claim a source or licence unless you have verified it. Never commit private customer records to a public repository.
 
-## Deploy on Streamlit Community Cloud
+## Run the notebook in Google Colab
 
-1. Sign in to Streamlit Community Cloud using GitHub.
-2. Create a new app and select this repository.
-3. Set the branch to `main` and the main file path to `app.py`.
-4. Deploy. The dependencies are listed in `requirements.txt`.
-5. Upload the dataset through the running app. Do not commit private customer data to a public repository.
+1. Open `notebooks/FraudShield_CSD302_Project.ipynb` on GitHub.
+2. Choose **Open in Colab** (or download the notebook and upload it to Colab).
+3. Run cells from top to bottom and upload your CSV when prompted.
+4. Verify that the target labels are mapped correctly: 0 = genuine, 1 = fraud.
+5. Copy the actual results into `REPORT.md` and `PRESENTATION.md`. Do not invent metrics.
 
-## Important notes
+## Run the interactive dashboard locally
 
-- The application is a learning prototype and a decision-support tool, not a production fraud adjudication system.
-- A model prediction is not proof of fraud. Human investigation is required before any claim decision.
-- Accuracy alone is not sufficient, especially when fraud cases are rare. Review precision, recall, F1-score, ROC-AUC and the confusion matrix.
-- Use representative, appropriately licensed data. Remove or protect personal information and do not upload confidential customer data to a public deployment.
-- The model's performance depends on the dataset, target labels, data quality and train/test split. Results are not guaranteed.
+Requires Python 3.10 or later.
+
+```bash
+git clone https://github.com/Gademanojreddy123/FraudShield_Machine-Learning-for-Insurance-Fraud-Detection.git
+cd FraudShield_Machine-Learning-for-Insurance-Fraud-Detection
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Upload the CSV using the app sidebar. Select the target column and identify the value that means fraud.
+
+## Deploy as a website
+
+1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/).
+2. Create an app from this GitHub repository.
+3. Select branch `main` and main file `app.py`.
+4. Deploy and upload the dataset through the app.
+
+## Evaluation and responsible use
+
+Accuracy alone is not enough for imbalanced fraud data. Review fraud-class precision, recall, F1-score, ROC-AUC and the confusion matrix. False positives may send genuine claims for unnecessary investigation; false negatives may miss fraud. The app's score is not proof of fraud and must not automatically reject claims.
+
+This is a classroom prototype, not a validated production system. Performance depends on the dataset, target quality, class balance and split. Protect personal information, follow the dataset terms, and require human review.
 
 ## Technology
 
-Python · Pandas · NumPy · Scikit-learn · Streamlit · Plotly
+Python, Pandas, NumPy, scikit-learn, Matplotlib, Seaborn, Streamlit and Plotly.
 
 ## Author
 
