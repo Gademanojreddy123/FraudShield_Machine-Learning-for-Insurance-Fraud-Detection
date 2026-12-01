@@ -61,6 +61,14 @@ pip install -r requirements.txt
 jupyter notebook FraudShield_CSD302_Project.ipynb
 ```
 
+## Local Flask Dashboard
+
+Open the FraudShield dashboard locally while the Flask app is running:
+
+[Open FraudShield Dashboard](http://127.0.0.1:5000/overview)
+
+> Note: This is a localhost link. It is accessible only on the computer running the Flask application and is not a public deployment URL.
+
 ## Evaluation and responsible use
 
 Fraud datasets may be imbalanced, so accuracy alone is not enough. Pay close attention to fraud-class precision, recall and F1-score, and interpret false positives and false negatives. Model performance must be reported from an actual run on the selected dataset; no results are assumed here.
