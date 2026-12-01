@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FraudShield – Insurance Fraud Detection System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">FS</div>
+        <div>
+          <div class="brand-title">FraudShield</div>
+          <div class="brand-sub">CSD 302 · ML Analytics</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Navigation</div>
+      <ul class="nav-menu">
+        <li>
+          <a href="{{ url_for('overview') }}" class="nav-link {% if active_page == 'overview' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            Dashboard Overview
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('predict_page') }}" class="nav-link {% if active_page == 'predict' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            Fraud Prediction
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('explorer_page') }}" class="nav-link {% if active_page == 'explorer' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Dataset Explorer
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('model_info_page') }}" class="nav-link {% if active_page == 'model_info' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 5-6"/></svg>
+            Model Performance
+          </a>
+        </li>
+        <li>
+          <a href="{{ url_for('about_page') }}" class="nav-link {% if active_page == 'about' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            About FraudShield
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-badge">
+          <span class="dot-live"></span>
+          Random Forest Active
+        </div>
+        <div>Dataset: {{ meta.dataset.total_claims }} Claims</div>
+        <div>Test Accuracy: {{ (meta.models.evaluations['Random Forest (Tuned)'].accuracy * 100) | round(1) }}%</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h1 class="page-main-title">FraudShield – Insurance Fraud Detection System</h1>
+            <p class="page-subtitle">Detecting suspicious insurance claims using Machine Learning.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-presentation" id="presentationToggle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            <span id="presentationLabel">Presentation Mode: OFF</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="presentation-banner" id="presentationBanner">
+        <div>
+          <strong style="color: var(--cyan);">Presentation Mode Active</strong> —
+          Simple, professor-ready talking points are now highlighted below each dashboard section so you can explain your project step by step.
+        </div>
+        <button type="button" class="btn-secondary" id="presentationCloseBtn">Hide Guide</button>
+      </div>
+
+      <main class="page-body">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Fraud Prediction – FraudShield{% endblock %}
+
+{% block content %}
+{% set opts = meta.prediction_config.options %}
+{% set defs = meta.prediction_config.defaults %}
+
+<div class="grid-2-asym">
+  <!-- Input Form Card -->
+  <section class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Claim Fraud Risk Predictor</h2>
+        <p class="chart-desc">Enter insurance claim details below. Predictions are computed live using the trained Random Forest pipeline.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">Live ML Model</span>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+      <button type="button" class="btn-secondary" id="loadHighRiskBtn">Load High-Risk Sample Claim</button>
+      <button type="button" class="btn-secondary" id="loadLowRiskBtn">Load Low-Risk Sample Claim</button>
+      <button type="button" class="btn-secondary" id="resetFormBtn">Reset Defaults</button>
+    </div>
+
+    <div id="predictError" class="alert-error" style="display: none;"></div>
+
+    <form id="predictForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="policy_state">Policy State</label>
+          <select class="form-control" id="policy_state" name="policy_state">
+            {% for val in opts.policy_state %}
+            <option value="{{ val }}" {% if val == defs.policy_state %}selected{% endif %}>{{ val }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="age">Customer Age (Years)</label>
+          <input class="form-control" type="number" id="age" name="age" min="16" max="110" value="{{ defs.age }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="policy_deductable">Policy Deductible ($)</label>
+          <select class="form-control" id="policy_deductable" name="policy_deductable">
+            {% for val in [500, 1000, 2000] %}
+            <option value="{{ val }}" {% if val == defs.policy_deductable %}selected{% endif %}>${{ "{:,}".format(val) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="policy_annual_premium">Policy Annual Premium ($)</label>
+          <input class="form-control" type="number" step="0.01" id="policy_annual_premium" name="policy_annual_premium" min="100" max="10000" value="{{ defs.policy_annual_premium }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="incident_type">Incident Type</label>
+          <select class="form-control" id="incident_type" name="incident_type">
+            {% for val in opts.incident_type %}
+            <option value="{{ val }}" {% if val == defs.incident_type %}selected{% endif %}>{{ val }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="incident_severity">Incident Severity</label>
+          <select class="form-control" id="incident_severity" name="incident_severity">
+            {% for val in opts.incident_severity %}
+            <option value="{{ val }}" {% if val == defs.incident_severity %}selected{% endif %}>{{ val }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="number_of_vehicles_involved">Number of Vehicles Involved</label>
+          <input class="form-control" type="number" id="number_of_vehicles_involved" name="number_of_vehicles_involved" min="1" max="10" value="{{ defs.number_of_vehicles_involved }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="bodily_injuries">Bodily Injuries</label>
+          <input class="form-control" type="number" id="bodily_injuries" name="bodily_injuries" min="0" max="10" value="{{ defs.bodily_injuries }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="witnesses">Witnesses</label>
+          <input class="form-control" type="number" id="witnesses" name="witnesses" min="0" max="10" value="{{ defs.witnesses }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="total_claim_amount">Total Claim Amount ($)</label>
+          <input class="form-control" type="number" id="total_claim_amount" name="total_claim_amount" min="0" max="500000" value="{{ defs.total_claim_amount }}" required />
+        </div>
+
+        <div class="form-group">
+          <label for="auto_make">Vehicle Make</label>
+          <select class="form-control" id="auto_make" name="auto_make">
+            {% for val in opts.auto_make %}
+            <option value="{{ val }}" {% if val == defs.auto_make %}selected{% endif %}>{{ val }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="auto_model">Vehicle Model</label>
+          <select class="form-control" id="auto_model" name="auto_model"></select>
+        </div>
+      </div>
+
+      <details class="advanced-toggle">
+        <summary>Optional Additional Claim &amp; Policy Context (Pre-filled with dataset defaults)</summary>
+        <div class="form-grid" style="margin-top: 12px;">
+          <div class="form-group">
+            <label for="months_as_customer">Months as Customer</label>
+            <input class="form-control" type="number" id="months_as_customer" name="months_as_customer" min="0" max="600" value="{{ defs.months_as_customer }}" />
+          </div>
+          <div class="form-group">
+            <label for="authorities_contacted">Authorities Contacted</label>
+            <select class="form-control" id="authorities_contacted" name="authorities_contacted">
+              {% for val in opts.authorities_contacted %}
+              <option value="{{ val }}" {% if val == defs.authorities_contacted %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="collision_type">Collision Type</label>
+            <select class="form-control" id="collision_type" name="collision_type">
+              {% for val in opts.collision_type %}
+              <option value="{{ val }}" {% if val == defs.collision_type %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="property_damage">Property Damage</label>
+            <select class="form-control" id="property_damage" name="property_damage">
+              {% for val in opts.property_damage %}
+              <option value="{{ val }}" {% if val == defs.property_damage %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="police_report_available">Police Report Available</label>
+            <select class="form-control" id="police_report_available" name="police_report_available">
+              {% for val in opts.police_report_available %}
+              <option value="{{ val }}" {% if val == defs.police_report_available %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="auto_year">Vehicle Year</label>
+            <input class="form-control" type="number" id="auto_year" name="auto_year" min="1985" max="2026" value="{{ defs.auto_year }}" />
+          </div>
+          <div class="form-group">
+            <label for="insured_hobbies">Insured Hobbies</label>
+            <select class="form-control" id="insured_hobbies" name="insured_hobbies">
+              {% for val in opts.insured_hobbies %}
+              <option value="{{ val }}" {% if val == defs.insured_hobbies %}selected{% endif %}>{{ val }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="incident_hour_of_the_day">Incident Hour (0–23)</label>
+            <input class="form-control" type="number" id="incident_hour_of_the_day" name="incident_hour_of_the_day" min="0" max="23" value="{{ defs.incident_hour_of_the_day }}" />
+          </div>
+        </div>
+      </details>
+
+      <div style="margin-top: 18px;">
+        <button type="submit" class="btn-primary" id="predictBtn" style="width: 100%;">
+          Predict Fraud
+        </button>
+      </div>
+    </form>
+
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Click <em>Load High-Risk Sample Claim</em> or change <em>Incident Severity</em> to <strong>Major Damage</strong>, then click <strong>Predict Fraud</strong>. The backend passes all 35 features through the saved Scikit-learn pipeline (<code>fraudshield_random_forest.joblib</code>) and returns a live probability.
+    </div>
+  </section>
+
+  <!-- Result Card -->
+  <section class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Model Prediction Result</h2>
+        <p class="chart-desc">Real-time classification, probability score, and factor analysis.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">Threshold: 50%</span>
+    </div>
+
+    <div id="resultPlaceholder" class="result-status-box" style="text-align: center; padding: 36px 20px;">
+      <div style="font-size: 16px; font-weight: 700; color: var(--text-primary);">Ready to Analyze Claim</div>
+      <p style="color: var(--text-secondary); margin: 8px 0 0;">
+        Fill in the claim parameters on the left (or load a sample claim) and click <strong>Predict Fraud</strong> to see the Random Forest model's prediction.
+      </p>
+    </div>
+
+    <div id="resultPanel" style="display: none;">
+      <div id="resultBox" class="result-status-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700;">Classification</div>
+            <div id="resLabel" style="font-size: 24px; font-weight: 800; margin-top: 2px;">—</div>
+          </div>
+          <span id="resTier" class="kpi-pill pill-cyan">—</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px;">
+          <span style="font-size: 13px; color: var(--text-secondary);">Predicted Fraud Probability</span>
+          <span id="resFraudProb" style="font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;">0%</span>
+        </div>
+
+        <div class="prob-bar-track">
+          <div id="resProbBar" class="prob-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+          <span>0% (Genuine)</span>
+          <span>50% Cutoff</span>
+          <span>100% (Fraudulent)</span>
+        </div>
+
+        <p id="resSummary" style="margin: 14px 0 0; font-size: 13px; color: var(--text-primary);"></p>
+      </div>
+
+      <div style="margin-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--cyan);">
+        Key Explanation Signals (Grounded in Dataset &amp; Model)
+      </div>
+      <div id="resFactors" class="factor-list"></div>
+
+      <div class="meaning-box">
+        <span class="meaning-tag">What does this mean?</span>
+        A prediction above 50% flags the claim for human investigator review. It is a decision-support risk score, not legal proof of fraud.
+      </div>
+    </div>
+
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Explain that the model outputs a probability between 0% and 100% using 200 decision trees, and lists the exact dataset patterns (like Incident Severity and Claim Amount) contributing to the risk score.
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FRAUDSHIELD_PREDICT = {
+    makeToModels: {{ meta.prediction_config.options.make_to_models | tojson }},
+    defaults: {{ meta.prediction_config.defaults | tojson }},
+    sampleClaims: {{ meta.prediction_config.sample_claims | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

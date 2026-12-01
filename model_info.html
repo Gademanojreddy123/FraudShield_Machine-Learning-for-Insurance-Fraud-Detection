@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Model Performance & ML Workflow – FraudShield{% endblock %}
+
+{% block content %}
+{% set lr = meta.models.evaluations['Logistic Regression'] %}
+{% set rf_base = meta.models.evaluations['Random Forest (Baseline)'] %}
+{% set rf = meta.models.evaluations['Random Forest (Tuned)'] %}
+{% set cm = rf.confusion_matrix %}
+
+<!-- 8-Step Machine Learning Workflow -->
+<section class="card">
+  <div class="chart-header">
+    <div>
+      <h2 class="chart-title">End-to-End Machine Learning Workflow</h2>
+      <p class="chart-desc">Exact 8-stage pipeline implemented in <code>FraudShield_CSD302_Project.ipynb</code> using Scikit-learn.</p>
+    </div>
+    <span class="kpi-pill pill-cyan">8 Stages</span>
+  </div>
+
+  <div class="workflow-grid">
+    <div class="workflow-step">
+      <div class="step-num">1</div>
+      <div style="font-weight:700; margin-bottom:4px;">Dataset Collection</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Loaded 1,000 auto insurance claim records and 39 columns from <code>insurance_claims.csv</code>.</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">2</div>
+      <div style="font-weight:700; margin-bottom:4px;">Data Cleaning</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Checked duplicates (0), parsed <code>?</code> as missing values, and removed direct IDs (<code>policy_number</code>, <code>insured_zip</code>, <code>incident_location</code>).</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">3</div>
+      <div style="font-weight:700; margin-bottom:4px;">Exploratory Data Analysis</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Analyzed target imbalance (75.3% Genuine vs 24.7% Fraud) and feature correlations across claim amounts and severities.</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">4</div>
+      <div style="font-weight:700; margin-bottom:4px;">Feature Encoding</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Built a <code>ColumnTransformer</code>: Median Imputer + StandardScaler for 16 numeric columns; Mode Imputer + OneHotEncoder for 19 categorical columns.</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">5</div>
+      <div style="font-weight:700; margin-bottom:4px;">Train-Test Split</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Stratified 80:20 split (800 training claims, 200 unseen test claims, <code>random_state=42</code>) to preserve fraud proportions.</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">6</div>
+      <div style="font-weight:700; margin-bottom:4px;">Model Training</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Trained Logistic Regression (baseline) and Random Forest Classifier with <code>class_weight="balanced"</code> + 3-fold GridSearchCV tuning.</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">7</div>
+      <div style="font-weight:700; margin-bottom:4px;">Model Evaluation</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Evaluated held-out test set on Accuracy, Precision, Recall, F1-score, ROC-AUC, and Confusion Matrix.</div>
+    </div>
+    <div class="workflow-step">
+      <div class="step-num">8</div>
+      <div style="font-weight:700; margin-bottom:4px;">Fraud Prediction</div>
+      <div style="font-size:12px; color:var(--text-secondary);">Exported the tuned Random Forest pipeline via <code>joblib</code> to score new claims in real time on this dashboard.</div>
+    </div>
+  </div>
+
+  <div class="presentation-note">
+    <strong>Professor Demo Tip</strong>
+    Highlight that placing preprocessing inside a Scikit-learn <code>Pipeline</code> prevents <strong>data leakage</strong>—scaling and imputation statistics are learned strictly from the 800 training rows.
+  </div>
+</section>
+
+<!-- Model Comparison Table & Selection Rationale -->
+<section class="charts-grid-2">
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Model Comparison (Held-Out Test Set, n=200)</h2>
+        <p class="chart-desc">Actual evaluation metrics comparing Logistic Regression vs Random Forest.</p>
+      </div>
+      <span class="kpi-pill pill-emerald">Selected: Random Forest</span>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Logistic Regression (Balanced)</td>
+            <td>{{ (lr.accuracy * 100) | round(1) }}%</td>
+            <td>{{ (lr.precision * 100) | round(1) }}%</td>
+            <td>{{ (lr.recall * 100) | round(1) }}%</td>
+            <td>{{ (lr.f1_score * 100) | round(1) }}%</td>
+            <td>{{ (lr.roc_auc * 100) | round(1) }}%</td>
+          </tr>
+          <tr>
+            <td>Random Forest (Untuned Baseline)</td>
+            <td>{{ (rf_base.accuracy * 100) | round(1) }}%</td>
+            <td>{{ (rf_base.precision * 100) | round(1) }}%</td>
+            <td>{{ (rf_base.recall * 100) | round(1) }}%</td>
+            <td>{{ (rf_base.f1_score * 100) | round(1) }}%</td>
+            <td>{{ (rf_base.roc_auc * 100) | round(1) }}%</td>
+          </tr>
+          <tr style="background: rgba(34, 211, 238, 0.1);">
+            <td style="color: var(--cyan); font-weight: 700;">Random Forest (Tuned Final) ★</td>
+            <td style="color: var(--cyan); font-weight: 700;">{{ (rf.accuracy * 100) | round(1) }}%</td>
+            <td style="color: var(--cyan); font-weight: 700;">{{ (rf.precision * 100) | round(1) }}%</td>
+            <td style="color: var(--cyan); font-weight: 700;">{{ (rf.recall * 100) | round(1) }}%</td>
+            <td style="color: var(--cyan); font-weight: 700;">{{ (rf.f1_score * 100) | round(1) }}%</td>
+            <td style="color: var(--cyan); font-weight: 700;">{{ (rf.roc_auc * 100) | round(1) }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top: 16px; padding: 14px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border-subtle);">
+      <div style="font-weight: 700; color: var(--cyan); margin-bottom: 6px;">Why Random Forest Was Selected as the Final Model</div>
+      <ul style="margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; display: flex; flex-direction: column; gap: 5px;">
+        <li><strong>Best Overall Test Metrics:</strong> After 3-fold Stratified GridSearchCV tuning (<code>n_estimators={{ rf.best_params.n_estimators }}</code>, <code>max_depth={{ rf.best_params.max_depth }}</code>), Random Forest achieved higher <strong>Accuracy ({{ (rf.accuracy * 100) | round(1) }}% vs {{ (lr.accuracy * 100) | round(1) }}%)</strong>, higher <strong>Precision ({{ (rf.precision * 100) | round(1) }}% vs {{ (lr.precision * 100) | round(1) }}%)</strong>, higher <strong>F1-score ({{ (rf.f1_score * 100) | round(1) }}% vs {{ (lr.f1_score * 100) | round(1) }}%)</strong>, and higher <strong>ROC-AUC ({{ (rf.roc_auc * 100) | round(1) }}% vs {{ (lr.roc_auc * 100) | round(1) }}%)</strong> than Logistic Regression.</li>
+        <li><strong>Captures Non-Linear Fraud Patterns:</strong> Insurance fraud depends on combinations (e.g., <em>Incident Severity × Claim Amount × Hobbies/Tenure</em>), which tree ensembles model naturally without assuming linear boundaries.</li>
+        <li><strong>Fewer False Alarms:</strong> Tuned Random Forest reduced False Positives (17 vs 18 for Logistic Regression) while maintaining the exact same fraud detection recall (31 of 49 fraud cases caught).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ROC Curve Chart -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">ROC Curve Comparison</h2>
+        <p class="chart-desc">True Positive Rate vs False Positive Rate across classification thresholds.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">AUC: {{ (rf.roc_auc * 100) | round(1) }}%</span>
+    </div>
+    <div class="chart-wrap tall">
+      <canvas id="chartRocCurve"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      A curve closer to the top-left corner means better separation between genuine and fraudulent claims. Tuned Random Forest leads with an AUC of {{ rf.roc_auc }}.
+    </div>
+  </div>
+</section>
+
+<!-- Top Feature Importances + Classification Report -->
+<section class="charts-grid-2">
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Top 15 Random Forest Feature Importances</h2>
+        <p class="chart-desc">Features contributing the largest impurity reduction across the 200 decision trees.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">Explainability</span>
+    </div>
+    <div class="chart-wrap tall">
+      <canvas id="chartFeatureImportance"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      <code>Incident Severity</code> (Major/Minor Damage) and claim payout components (<code>Property Claim</code>, <code>Vehicle Claim</code>, <code>Total Claim Amount</code>) are the strongest predictive signals—though importance does not imply causation.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Detailed Classification Report &amp; Confusion Matrix</h2>
+        <p class="chart-desc">Per-class performance for the final Tuned Random Forest on 200 unseen test claims.</p>
+      </div>
+      <span class="kpi-pill pill-emerald">CV F1: {{ (rf.cv_best_f1 * 100) | round(1) }}%</span>
+    </div>
+
+    <div class="table-scroll" style="margin-bottom: 16px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>Support</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge-genuine">Genuine (0)</span></td>
+            <td>{{ (rf.classification_report.genuine.precision * 100) | round(1) }}%</td>
+            <td>{{ (rf.classification_report.genuine.recall * 100) | round(1) }}%</td>
+            <td>{{ (rf.classification_report.genuine.f1_score * 100) | round(1) }}%</td>
+            <td>{{ rf.classification_report.genuine.support }}</td>
+          </tr>
+          <tr>
+            <td><span class="badge-fraud">Potentially Fraudulent (1)</span></td>
+            <td>{{ (rf.classification_report.fraud.precision * 100) | round(1) }}%</td>
+            <td>{{ (rf.classification_report.fraud.recall * 100) | round(1) }}%</td>
+            <td>{{ (rf.classification_report.fraud.f1_score * 100) | round(1) }}%</td>
+            <td>{{ rf.classification_report.fraud.support }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cm-grid">
+      <div></div>
+      <div class="cm-axis-header">Predicted: Genuine</div>
+      <div class="cm-axis-header">Predicted: Fraud</div>
+      <div class="cm-axis-header">Actual: Genuine</div>
+      <div class="cm-cell tn"><div class="cm-num" style="color: var(--emerald);">{{ cm.tn }}</div><div class="cm-tag">True Negative</div></div>
+      <div class="cm-cell fp"><div class="cm-num" style="color: var(--amber);">{{ cm.fp }}</div><div class="cm-tag">False Positive</div></div>
+      <div class="cm-axis-header">Actual: Fraud</div>
+      <div class="cm-cell fn"><div class="cm-num" style="color: var(--rose);">{{ cm.fn }}</div><div class="cm-tag">False Negative</div></div>
+      <div class="cm-cell tp"><div class="cm-num" style="color: var(--cyan);">{{ cm.tp }}</div><div class="cm-tag">True Positive</div></div>
+    </div>
+
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Before GridSearchCV tuning, untuned Random Forest had only 14.3% Recall on fraud! Tuning <code>max_depth=10</code> lifted fraud Recall from 14.3% to 63.3% and F1 from 22.2% to 63.9%.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FRAUDSHIELD_MODEL = {{ meta.models | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/model_info.js') }}"></script>
+{% endblock %}

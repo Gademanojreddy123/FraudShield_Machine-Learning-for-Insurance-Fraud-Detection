@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}About FraudShield – CSD 302 Project{% endblock %}
+
+{% block content %}
+<section class="charts-grid-2">
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">About FraudShield</h2>
+        <p class="chart-desc">Academic Machine Learning Decision-Support Prototype ({{ meta.project.course }}).</p>
+      </div>
+      <span class="kpi-pill pill-cyan">Academic Project</span>
+    </div>
+    <p style="color: var(--text-secondary); margin-top: 0;">
+      <strong>FraudShield</strong> is an interactive machine-learning dashboard built to demonstrate how supervised binary classification can help insurance investigators prioritize potentially fraudulent auto insurance claims.
+    </p>
+    <p style="color: var(--text-secondary);">
+      Using 1,000 historical claim records, the system cleans missing values, removes personal/direct identifiers to avoid memorization, encodes 35 policy and incident attributes inside a leakage-free Scikit-learn pipeline, and compares <strong>Logistic Regression</strong> against a cross-validated <strong>Random Forest Classifier</strong>.
+    </p>
+
+    <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+      <div class="factor-item neutral">
+        <strong style="color: var(--cyan);">GitHub Repository</strong>
+        <div style="font-size: 12.5px; margin-top: 3px; word-break: break-all;">
+          <a href="{{ meta.project.github_url }}" target="_blank" rel="noopener noreferrer">{{ meta.project.github_url }}</a>
+        </div>
+      </div>
+      <div class="factor-item neutral">
+        <strong style="color: var(--cyan);">Kaggle Dataset Source</strong>
+        <div style="font-size: 12.5px; margin-top: 3px; word-break: break-all;">
+          <a href="{{ meta.project.kaggle_url }}" target="_blank" rel="noopener noreferrer">{{ meta.project.kaggle_url }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Technology Stack &amp; Responsible AI</h2>
+        <p class="chart-desc">Libraries, architecture, and ethical prototype boundaries.</p>
+      </div>
+      <span class="kpi-pill pill-emerald">Transparent ML</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;">
+      {% for tech in ['Python 3', 'Flask', 'Pandas', 'NumPy', 'Scikit-learn', 'Joblib', 'HTML5 / CSS3', 'JavaScript', 'Chart.js'] %}
+      <span class="kpi-pill pill-cyan" style="padding: 6px 12px; font-size: 12px;">{{ tech }}</span>
+      {% endfor %}
+    </div>
+
+    <div class="factor-item warning" style="margin-bottom: 12px;">
+      <strong style="color: var(--amber);">Academic Decision-Support Disclaimer</strong>
+      <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-secondary);">
+        A prediction of <em>"Potentially Fraudulent"</em> is a statistical risk signal for human review—not legal proof of fraud. No insurance claim should ever be automatically rejected solely on model output.
+      </p>
+    </div>
+
+    <div class="factor-item safe">
+      <strong style="color: var(--emerald);">How to Explain This in Your Demo</strong>
+      <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-secondary);">
+        Start on <strong>Dashboard Overview</strong> (turn on <strong>Presentation Mode</strong>), walk through the 5 KPIs and 6 charts, open <strong>Fraud Prediction</strong> to test a live claim with the Random Forest model, inspect raw records in <strong>Dataset Explorer</strong>, and finish on <strong>Model Performance</strong> to show why Tuned Random Forest beat Logistic Regression.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

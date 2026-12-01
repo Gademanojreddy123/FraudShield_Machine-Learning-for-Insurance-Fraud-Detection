@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Overview – FraudShield{% endblock %}
+
+{% block content %}
+{% set rf = meta.models.evaluations['Random Forest (Tuned)'] %}
+{% set cm = rf.confusion_matrix %}
+
+<!-- 5 KPI Cards -->
+<section class="kpi-grid">
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-top">
+        <span class="kpi-label">Total Insurance Claims</span>
+        <span class="kpi-pill pill-cyan">Dataset</span>
+      </div>
+      <div class="kpi-value">{{ "{:,}".format(meta.dataset.total_claims) }}</div>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Total number of insurance claims available in the dataset ({{ meta.dataset.raw_columns }} columns).
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      We used 1,000 real-world style auto insurance claim records with 35 predictive features after removing IDs.
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-top">
+        <span class="kpi-label">Genuine Claims</span>
+        <span class="kpi-pill pill-emerald">Class 0 (N)</span>
+      </div>
+      <div class="kpi-value emerald">{{ "{:,}".format(meta.dataset.genuine_claims) }}</div>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Legitimate claims labelled as non-fraudulent (N) in the historical records.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      753 out of 1,000 claims (75.3%) are genuine, showing this is an imbalanced classification problem.
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-top">
+        <span class="kpi-label">Potentially Fraudulent</span>
+        <span class="kpi-pill pill-rose">Class 1 (Y)</span>
+      </div>
+      <div class="kpi-value rose">{{ "{:,}".format(meta.dataset.fraud_claims) }}</div>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Claims labelled as potentially fraudulent (Y) that require investigator review.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      247 claims are flagged as fraud. Our ML model learns patterns from these historical cases.
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-top">
+        <span class="kpi-label">Fraud Percentage</span>
+        <span class="kpi-pill pill-amber">Imbalance</span>
+      </div>
+      <div class="kpi-value amber">{{ meta.dataset.fraud_percentage }}%</div>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Share of all claims flagged as fraudulent; roughly 1 in every 4 claims.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Because fraud is only 24.7%, we used <code>class_weight="balanced"</code> and evaluated Precision, Recall, and F1—not just accuracy.
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div>
+      <div class="kpi-top">
+        <span class="kpi-label">Model Accuracy</span>
+        <span class="kpi-pill pill-cyan">Random Forest</span>
+      </div>
+      <div class="kpi-value cyan">{{ (rf.accuracy * 100) | round(1) }}%</div>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Percentage of predictions that the tuned Random Forest classified correctly on unseen test data.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      On the 200-claim held-out test set (20% split), our GridSearchCV-tuned Random Forest achieves 82.5% accuracy and 0.845 ROC-AUC.
+    </div>
+  </div>
+</section>
+
+<!-- Charts Row 1 -->
+<section class="charts-grid-2">
+  <!-- Chart 1 -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Chart 1 – Fraud vs Genuine Claims</h2>
+        <p class="chart-desc">Overall distribution of genuine (753) vs potentially fraudulent (247) insurance claims.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">Target Split</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chartFraudGenuine"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Shows class balance: 75.3% of claims are genuine and 24.7% are potentially fraudulent. Stratified splitting preserves this exact ratio in training (800) and testing (200).
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Point out the 75.3% vs 24.7% split and explain why we used stratified train-test splitting so both sets represent real fraud rates fairly.
+    </div>
+  </div>
+
+  <!-- Chart 2 -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Chart 2 – Claims by Incident Type</h2>
+        <p class="chart-desc">Comparison of genuine and fraudulent claim volume across the 4 incident categories.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">4 Categories</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chartIncidentType"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Multi-vehicle and Single Vehicle Collisions account for the majority of claims and fraud cases, while Parked Car and Vehicle Theft have smaller volume and lower fraud counts.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Collision claims carry the highest total volume and fraud incidence compared to Parked Car or Vehicle Theft claims.
+    </div>
+  </div>
+</section>
+
+<!-- Charts Row 2 -->
+<section class="charts-grid-2">
+  <!-- Chart 3 -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Chart 3 – Fraud by Incident Severity</h2>
+        <p class="chart-desc">Potentially fraudulent vs genuine claims grouped by reported damage severity.</p>
+      </div>
+      <span class="kpi-pill pill-rose">Top Predictor</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chartIncidentSeverity"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      <strong>Major Damage</strong> claims show a dramatically higher fraud rate (60.5%) than Minor Damage (10.7%) or Total Loss (12.9%)—making severity the #1 Random Forest feature.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      This is one of our strongest findings: over 60% of Major Damage claims in the dataset are fraudulent, which directly drives our model's top decision trees.
+    </div>
+  </div>
+
+  <!-- Chart 4 -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title" id="chart4Title">Chart 4 – Claims by Policy State</h2>
+        <p class="chart-desc" id="chart4Desc">Distribution of genuine and fraudulent claims across policy issuing states (OH, IL, IN).</p>
+      </div>
+      <div class="tab-group" role="tablist">
+        <button type="button" class="tab-btn active" data-dist="by_policy_state">Policy State</button>
+        <button type="button" class="tab-btn" data-dist="by_incident_state">Incident State</button>
+        <button type="button" class="tab-btn" data-dist="by_auto_make">Auto Make</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chartDistribution"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Shows how claims are distributed geographically across policy states (Ohio: 352, Illinois: 338, Indiana: 310), incident states, and vehicle manufacturers.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Policy counts are evenly distributed across OH, IL, and IN (~23–26% fraud each). You can also click the tabs to show Incident State and Auto Make!
+    </div>
+  </div>
+</section>
+
+<!-- Charts Row 3 -->
+<section class="charts-grid-2">
+  <!-- Chart 5 -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Chart 5 – Model Performance</h2>
+        <p class="chart-desc">Held-out test set metrics (200 claims): Tuned Random Forest vs Logistic Regression baseline.</p>
+      </div>
+      <span class="kpi-pill pill-emerald">Test Set (n=200)</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chartModelPerf"></canvas>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      <strong>Precision</strong> = {{ (rf.precision * 100) | round(1) }}% (of claims flagged as fraud, how many truly were fraud).
+      <strong>Recall</strong> = {{ (rf.recall * 100) | round(1) }}% (of all real fraud cases, how many the model caught).
+      <strong>F1-score</strong> = {{ (rf.f1_score * 100) | round(1) }}%, <strong>ROC-AUC</strong> = {{ (rf.roc_auc * 100) | round(1) }}%.
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Explain that ROC-AUC (84.5%) measures ranking quality across thresholds, and Tuned Random Forest beats Logistic Regression on Accuracy, Precision, F1-score, and ROC-AUC.
+    </div>
+  </div>
+
+  <!-- Chart 6 -->
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Chart 6 – Confusion Matrix (Random Forest)</h2>
+        <p class="chart-desc">Breakdown of correct vs incorrect predictions on the 200 unseen test claims.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">200 Test Claims</span>
+    </div>
+
+    <div class="cm-grid">
+      <div></div>
+      <div class="cm-axis-header">Predicted: Genuine (0)</div>
+      <div class="cm-axis-header">Predicted: Fraud (1)</div>
+
+      <div class="cm-axis-header">Actual:<br>Genuine (0)</div>
+      <div class="cm-cell tn">
+        <div class="cm-num" style="color: var(--emerald);">{{ cm.tn }}</div>
+        <div class="cm-tag">True Negative (TN)</div>
+        <div class="cm-sub">Correctly cleared genuine</div>
+      </div>
+      <div class="cm-cell fp">
+        <div class="cm-num" style="color: var(--amber);">{{ cm.fp }}</div>
+        <div class="cm-tag">False Positive (FP)</div>
+        <div class="cm-sub">False alarm for review</div>
+      </div>
+
+      <div class="cm-axis-header">Actual:<br>Fraud (1)</div>
+      <div class="cm-cell fn">
+        <div class="cm-num" style="color: var(--rose);">{{ cm.fn }}</div>
+        <div class="cm-tag">False Negative (FN)</div>
+        <div class="cm-sub">Missed fraudulent claim</div>
+      </div>
+      <div class="cm-cell tp">
+        <div class="cm-num" style="color: var(--cyan);">{{ cm.tp }}</div>
+        <div class="cm-tag">True Positive (TP)</div>
+        <div class="cm-sub">Correctly caught fraud</div>
+      </div>
+    </div>
+
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Confusion Matrix shows {{ cm.tn + cm.tp }} correct predictions ({{ cm.tn }} TN + {{ cm.tp }} TP) and {{ cm.fp + cm.fn }} errors ({{ cm.fp }} false alarms, {{ cm.fn }} missed fraud cases).
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Walk through the 4 boxes: 134 genuine claims passed safely, 31 frauds caught, 17 false alarms sent to human review, and 18 missed cases—total 165/200 = 82.5% accuracy.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FRAUDSHIELD_OVERVIEW = {{ {
+    "charts": meta.charts,
+    "evaluations": meta.models.evaluations
+  } | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/overview.js') }}"></script>
+{% endblock %}

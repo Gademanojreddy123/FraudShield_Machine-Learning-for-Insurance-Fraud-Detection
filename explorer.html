@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Dataset Explorer – FraudShield{% endblock %}
+
+{% block content %}
+{% set ds = meta.dataset %}
+{% set opts = meta.prediction_config.options %}
+
+<!-- Dataset Summary KPIs -->
+<section class="grid-4">
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Rows × Columns</span>
+      <span class="kpi-pill pill-cyan">Shape</span>
+    </div>
+    <div class="kpi-value">{{ "{:,}".format(ds.raw_rows) }} × {{ ds.raw_columns }}</div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      1,000 claim records and 39 attributes ({{ ds.feature_count }} features used by ML after dropping IDs).
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Missing Values</span>
+      <span class="kpi-pill pill-amber">4 Columns</span>
+    </div>
+    <div class="kpi-value amber">{{ "{:,}".format(ds.total_missing_cells) }}</div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Encoded as <code>?</code> in CSV; handled cleanly via median/most-frequent imputation inside the pipeline.
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Duplicate Records</span>
+      <span class="kpi-pill pill-emerald">Clean</span>
+    </div>
+    <div class="kpi-value emerald">{{ ds.duplicate_rows }}</div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      Zero exact duplicate claim rows and zero rows with missing target labels.
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Genuine vs Fraud</span>
+      <span class="kpi-pill pill-rose">Target Counts</span>
+    </div>
+    <div class="kpi-value" style="font-size: 24px;">
+      <span style="color: var(--emerald);">{{ ds.genuine_claims }}</span>
+      <span style="color: var(--text-muted); font-size: 16px;">/</span>
+      <span style="color: var(--rose);">{{ ds.fraud_claims }}</span>
+    </div>
+    <div class="meaning-box">
+      <span class="meaning-tag">What does this mean?</span>
+      {{ ds.genuine_claims }} Genuine (N) and {{ ds.fraud_claims }} Potentially Fraudulent (Y) claims.
+    </div>
+  </div>
+</section>
+
+<!-- Missing Values & Column Schema -->
+<section class="charts-grid-2">
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">Missing Values Breakdown</h2>
+        <p class="chart-desc">Columns containing missing values (represented as <code>?</code> in raw data).</p>
+      </div>
+      <span class="kpi-pill pill-amber">Data Cleaning</span>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Column Name</th>
+            <th>Missing Rows</th>
+            <th>Missing %</th>
+            <th>Pipeline Handling</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in ds.missing_by_column %}
+          <tr>
+            <td><code style="color: var(--cyan);">{{ m.column }}</code></td>
+            <td>{{ m.missing_count }}</td>
+            <td>{{ m.missing_pct }}%</td>
+            <td>Most-frequent imputation</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      In the raw CSV, missing values are marked with <code>?</code>. Instead of dropping 360+ rows, our Scikit-learn pipeline imputes them cleanly using training data only.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div>
+        <h2 class="chart-title">All {{ ds.raw_columns }} Dataset Columns</h2>
+        <p class="chart-desc">Complete list of attributes, types, and unique counts.</p>
+      </div>
+      <span class="kpi-pill pill-cyan">Schema</span>
+    </div>
+    <div class="table-scroll" style="max-height: 250px; overflow-y: auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Column Name</th>
+            <th>Type</th>
+            <th>Unique Values</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for col in ds.column_schema %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><code style="color: var(--text-primary);">{{ col.name }}</code></td>
+            <td>{{ col.dtype }}</td>
+            <td>{{ col.unique }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="presentation-note">
+      <strong>Professor Demo Tip</strong>
+      Note that identifier columns (<code>policy_number</code>, <code>insured_zip</code>, <code>incident_location</code>) are excluded before training so the model cannot memorize IDs.
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Dataset Preview with Filters & Search -->
+<section class="card">
+  <div class="chart-header">
+    <div>
+      <h2 class="chart-title">Interactive Dataset Preview</h2>
+      <p class="chart-desc">Search and filter all 1,000 insurance claims directly from <code>data/insurance_claims.csv</code>.</p>
+    </div>
+    <div id="explorerCountBadge" class="kpi-pill pill-cyan">Loading...</div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div style="display: grid; grid-template-columns: 1.5fr repeat(4, 1fr) auto; gap: 10px; margin-bottom: 16px;" class="explorer-filters">
+    <input type="text" id="filterSearch" class="form-control" placeholder="Search policy #, city, vehicle make/model..." />
+
+    <select id="filterFraud" class="form-control">
+      <option value="all">All Claims (Y &amp; N)</option>
+      <option value="Y">Potentially Fraudulent (Y)</option>
+      <option value="N">Genuine (N)</option>
+    </select>
+
+    <select id="filterState" class="form-control">
+      <option value="all">All Policy States</option>
+      {% for val in opts.policy_state %}
+      <option value="{{ val }}">{{ val }}</option>
+      {% endfor %}
+    </select>
+
+    <select id="filterType" class="form-control">
+      <option value="all">All Incident Types</option>
+      {% for val in opts.incident_type %}
+      <option value="{{ val }}">{{ val }}</option>
+      {% endfor %}
+    </select>
+
+    <select id="filterSeverity" class="form-control">
+      <option value="all">All Severities</option>
+      {% for val in opts.incident_severity %}
+      <option value="{{ val }}">{{ val }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="button" id="resetFiltersBtn" class="btn-secondary">Clear</button>
+  </div>
+
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Policy #</th>
+          <th>Age</th>
+          <th>State</th>
+          <th>Deductible</th>
+          <th>Annual Premium</th>
+          <th>Incident Type</th>
+          <th>Severity</th>
+          <th>Vehicles</th>
+          <th>Witnesses</th>
+          <th>Total Claim</th>
+          <th>Vehicle</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="datasetTableBody">
+        <tr><td colspan="12" style="text-align:center; padding: 24px;">Loading dataset records...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 10px;">
+    <div id="paginationSummary" style="font-size: 12.5px; color: var(--text-secondary);">—</div>
+    <div style="display: flex; gap: 8px;">
+      <button type="button" class="btn-secondary" id="prevPageBtn">Previous</button>
+      <button type="button" class="btn-secondary" id="nextPageBtn">Next</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/explorer.js') }}"></script>
+{% endblock %}
